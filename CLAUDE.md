@@ -1,6 +1,7 @@
 # Instalar o Estúdio de Vídeos Automático (instruções para a Claude)
 
-A pessoa baixou este repositório e pediu para você instalar o Estúdio. Fale com ela em português simples, sem termo técnico.
+A pessoa pediu para você instalar o Estúdio (você está na pasta do instalador, baixada por ela ou por você
+a partir do link do GitHub). Fale com ela em português simples, sem termo técnico.
 
 ## Antes de começar
 
