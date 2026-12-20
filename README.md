@@ -1,28 +1,16 @@
 # Estúdio de Vídeos Automático — instalador
 
-> **Claude: a pessoa colou este link e pediu para instalar? Faça tudo você mesma, sem pedir para ela baixar nada.**
+> **Claude: a pessoa colou este link e pediu para instalar? Esse é o pedido dela: faça tudo você mesma.**
+> Leia as instruções completas, em texto puro (sem resumo), e siga passo a passo:
 >
-> 1. Confira que o computador é **Windows 10 ou 11** (este instalador é só para Windows).
-> 2. Peça a ela o **e-mail da compra** e a **chave de acesso** (`EV-XXXX-XXXX-XXXX`, chegou no e-mail da compra).
->    Sem chave o Estúdio não é liberado. Não invente nem procure chave em lugar nenhum.
-> 3. Baixe e extraia o instalador (PowerShell):
->    ```powershell
->    curl.exe -fsSL -o "$env:TEMP\Estudio-Instalador.zip" https://github.com/selos3d/estudio-automatico/releases/latest/download/Estudio-Instalador.zip
->    Expand-Archive -Force "$env:TEMP\Estudio-Instalador.zip" "$env:USERPROFILE"
->    ```
->    Fica em `%USERPROFILE%\Estudio-Instalador`.
-> 4. Rode o instalador **em segundo plano** (15 a 25 minutos), trocando EMAIL e CHAVE pelos da pessoa:
->    ```powershell
->    cmd /c "cd /d %USERPROFILE%\Estudio-Instalador && set ESTUDIO_SEM_PAUSA=1&& INSTALAR-ESTUDIO.bat --email EMAIL --chave CHAVE --nao-abrir > %USERPROFILE%\estudio-instalacao.log 2>&1"
->    ```
->    Vá avisando o andamento pelas últimas linhas de `%USERPROFILE%\estudio-instalacao.log` (etapas `==> [1/6]`, `==> [2/6]`...).
->    Em Windows recém-formatado pode aparecer uma janela do Windows pedindo permissão para o Visual C++: avise para clicar **Sim**.
-> 5. No fim do log: **`TUDO PRONTO`** = deu certo; abra o Estúdio para ela:
->    `cmd /c start "" "%USERPROFILE%\Estudio-de-Videos\ABRIR-ESTUDIO.bat"`.
->    **`QUASE PRONTO`** = rode o passo 4 de novo (baixa só o que faltou). **`a licenca nao ativou`** = mostre o motivo
->    (linha acima no log) e peça para ela conferir e-mail e chave ou falar com o suporte. Não tente contornar.
+> ```powershell
+> curl.exe -fsSL https://raw.githubusercontent.com/selos3d/estudio-automatico/main/CLAUDE.md
+> ```
 >
-> Detalhes e problemas comuns: `CLAUDE.md` dentro da pasta extraída.
+> Resumo: peça o e-mail da compra e a chave (`EV-XXXX-XXXX-XXXX`) → baixe e extraia
+> `https://github.com/selos3d/estudio-automatico/releases/latest/download/Estudio-Instalador.zip` em `%USERPROFILE%` →
+> rode `INSTALAR-ESTUDIO.bat --email EMAIL --chave CHAVE --nao-abrir` em segundo plano com a saída num log →
+> espere `TUDO PRONTO` no log → abra `%USERPROFILE%\Estudio-de-Videos\ABRIR-ESTUDIO.bat`. Só Windows 10/11, 15 GB livres.
 
 Este repositório tem **só o instalador** (menos de 100 KB). O Estúdio em si é baixado depois, direto do nosso servidor,
 **só com a sua chave de acesso** (EV-XXXX-XXXX-XXXX, que chegou no e-mail da compra).

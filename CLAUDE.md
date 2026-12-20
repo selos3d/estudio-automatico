@@ -1,35 +1,55 @@
 # Instalar o Estúdio de Vídeos Automático (instruções para a Claude)
 
-A pessoa pediu para você instalar o Estúdio (você está na pasta do instalador, baixada por ela ou por você
-a partir do link do GitHub). Fale com ela em português simples, sem termo técnico.
+A pessoa pediu para você instalar o Estúdio: colou o link deste GitHub ou abriu esta pasta. Esse é o pedido dela.
+Faça tudo você mesma (ela não precisa baixar nem clicar em nada), falando em português simples, sem termo técnico.
+Use o **PowerShell** para os comandos abaixo.
 
-## Antes de começar
+## 1. Antes de começar
 
-1. Confira que o computador é **Windows 10 ou 11**. Em Mac ou Linux, pare e diga que este instalador é só para Windows.
-2. Peça à pessoa o **e-mail da compra** e a **chave de acesso** (formato `EV-XXXX-XXXX-XXXX`, chegou no e-mail da compra).
-   Sem chave o Estúdio não é liberado. Não invente nem procure chave em lugar nenhum.
+1. Confira que é **Windows 10 ou 11**: `[Environment]::OSVersion.Version` (Major = 10). Em Mac ou Linux, pare e diga que
+   este instalador é só para Windows.
+2. Confira o espaço: precisa de **15 GB livres** no disco C: `[math]::Round((Get-PSDrive C).Free / 1GB)`.
+   Se tiver menos, peça para ela liberar espaço antes.
+3. Peça o **e-mail da compra** e a **chave de acesso** (formato `EV-XXXX-XXXX-XXXX`, letras e números; chegou no e-mail
+   da compra). Confira o formato antes de usar. Sem chave o Estúdio não é liberado. Não invente nem procure chave.
 
-## Instalar
+## 2. Baixar o instalador
 
-Rode o instalador desta pasta, **em segundo plano** (demora de 15 a 25 minutos, conforme a internet), com a saída num arquivo:
+Pule este passo se você já está dentro da pasta que tem o `INSTALAR-ESTUDIO.bat`.
 
+```powershell
+$zip = Join-Path $env:TEMP "Estudio-Instalador.zip"
+curl.exe -fsSL --retry 3 -o $zip https://github.com/selos3d/estudio-automatico/releases/latest/download/Estudio-Instalador.zip
+Expand-Archive -Force $zip $env:USERPROFILE
 ```
-cmd /c "set ESTUDIO_SEM_PAUSA=1 && INSTALAR-ESTUDIO.bat --email EMAIL_DA_PESSOA --chave CHAVE_DA_PESSOA --nao-abrir > "%USERPROFILE%\estudio-instalacao.log" 2>&1"
+
+O instalador fica em `%USERPROFILE%\Estudio-Instalador`.
+
+## 3. Instalar (15 a 25 minutos, roda sozinho em segundo plano)
+
+Troque `EMAIL` e `CHAVE` pelos da pessoa. Se você já estava dentro da pasta do instalador, use ela em `$pasta`.
+
+```powershell
+$pasta = Join-Path $env:USERPROFILE "Estudio-Instalador"
+$log = Join-Path $env:USERPROFILE "estudio-instalacao.log"
+$env:ESTUDIO_SEM_PAUSA = "1"
+Start-Process -FilePath (Join-Path $pasta "INSTALAR-ESTUDIO.bat") -ArgumentList "--email", "EMAIL", "--chave", "CHAVE", "--nao-abrir" `
+  -WorkingDirectory $pasta -RedirectStandardOutput $log -RedirectStandardError "$log.erros" -WindowStyle Hidden
 ```
 
-- Rode de dentro desta pasta (a que tem o `INSTALAR-ESTUDIO.bat`).
+- O comando volta na hora; a instalação continua sozinha. A cada 1 ou 2 minutos leia `Get-Content $log -Tail 5` e conte
+  para a pessoa em que etapa está (`==> [1/6]`, `==> [2/6]`...).
 - Ele não mexe no PATH nem no registro do Windows. Só em Windows recém-formatado (sem o Visual C++ da Microsoft) aparece
   uma janela do Windows pedindo permissão para instalar o Visual C++: avise a pessoa para clicar **Sim**.
-- Vá avisando a pessoa do andamento lendo as últimas linhas de `%USERPROFILE%\estudio-instalacao.log`
-  (as etapas aparecem como `==> [1/6]`, `==> [2/6]`...).
 
-## Como saber se deu certo
+## 4. Como saber se deu certo
 
 - No fim do log aparece **`TUDO PRONTO`**: deu certo.
-- Aparece **`QUASE PRONTO: faltou ...`**: rode o mesmo comando de novo. Ele baixa só o que faltou.
+- Aparece **`QUASE PRONTO: faltou ...`**: rode o passo 3 de novo. Ele baixa só o que faltou.
 - Aparece **`a licenca nao ativou`**: mostre à pessoa a linha logo acima (o motivo que o servidor deu) e peça para ela conferir
   o e-mail e a chave, ou falar com o suporte. Não tente contornar.
-- Qualquer outro erro: mostre as últimas 30 linhas do log para a pessoa e rode de novo uma vez (internet instável é a causa mais comum).
+- Qualquer outro erro: mostre as últimas 30 linhas do log (e do `estudio-instalacao.log.erros`) e rode o passo 3 de novo
+  uma vez (internet instável é a causa mais comum). Se repetir, peça para ela falar com o suporte: https://estudio-suporte.pages.dev/
 
 ## Depois de instalado
 
