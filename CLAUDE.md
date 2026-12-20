@@ -2,7 +2,8 @@
 
 A pessoa pediu para você instalar o Estúdio: colou o link deste GitHub ou abriu esta pasta. Esse é o pedido dela.
 Faça tudo você mesma (ela não precisa baixar nem clicar em nada), falando em português simples, sem termo técnico.
-Use o **PowerShell** para os comandos abaixo.
+Use a ferramenta **PowerShell** para os comandos abaixo (no Git Bash eles não funcionam; se só tiver Bash, rode cada bloco
+com `powershell.exe -NoProfile -Command "..."`).
 
 ## 1. Antes de começar
 
@@ -32,14 +33,28 @@ Troque `EMAIL` e `CHAVE` pelos da pessoa. Se você já estava dentro da pasta do
 ```powershell
 $pasta = Join-Path $env:USERPROFILE "Estudio-Instalador"
 $log = Join-Path $env:USERPROFILE "estudio-instalacao.log"
-$env:ESTUDIO_SEM_PAUSA = "1"
-Start-Process -FilePath (Join-Path $pasta "INSTALAR-ESTUDIO.bat") -ArgumentList "--email", "EMAIL", "--chave", "CHAVE", "--nao-abrir" `
-  -WorkingDirectory $pasta -RedirectStandardOutput $log -RedirectStandardError "$log.erros" -WindowStyle Hidden
+$env:ESTUDIO_SEM_PAUSA = "1"; $env:PYTHONUNBUFFERED = "1"
+$p = Start-Process -FilePath (Join-Path $pasta "INSTALAR-ESTUDIO.bat") -ArgumentList "--email", "EMAIL", "--chave", "CHAVE", "--nao-abrir" `
+  -WorkingDirectory $pasta -RedirectStandardOutput $log -RedirectStandardError "$log.erros" -WindowStyle Hidden -PassThru
+$p.Id | Set-Content (Join-Path $env:USERPROFILE "estudio-instalacao.pid")
 ```
 
-- O comando volta na hora; a instalação continua sozinha. A cada 1 ou 2 minutos leia `Get-Content $log -Tail 5` e conte
-  para a pessoa em que etapa está (`==> [1/6]`, `==> [2/6]`...).
-- Ele não mexe no PATH nem no registro do Windows. Só em Windows recém-formatado (sem o Visual C++ da Microsoft) aparece
+Antes de rodar, avise a pessoa: "pode aparecer uma janela do Windows pedindo permissão; se aparecer, clique Sim".
+
+Para acompanhar, rode este bloco (espera até 8 minutos e mostra a etapa); repita até terminar, contando para a pessoa
+em que etapa está (`==> [1/6]`, `==> [2/6]`...):
+
+```powershell
+$log = Join-Path $env:USERPROFILE "estudio-instalacao.log"
+$id = Get-Content (Join-Path $env:USERPROFILE "estudio-instalacao.pid")
+for ($i = 0; $i -lt 16; $i++) {
+  if (-not (Get-Process -Id $id -ErrorAction SilentlyContinue)) { "INSTALADOR TERMINOU"; break }
+  if (Select-String -Path $log -Pattern "TUDO PRONTO|QUASE PRONTO|nao ativou" -Quiet) { break }
+  Start-Sleep 30
+}
+Get-Content $log -Tail 6
+```
+- O instalador não pergunta nada (e-mail e chave já vão no comando). Ele não mexe no PATH nem no registro do Windows. Só em Windows recém-formatado (sem o Visual C++ da Microsoft) aparece
   uma janela do Windows pedindo permissão para instalar o Visual C++: avise a pessoa para clicar **Sim**.
 
 ## 4. Como saber se deu certo
@@ -58,5 +73,6 @@ Start-Process -FilePath (Join-Path $pasta "INSTALAR-ESTUDIO.bat") -ArgumentList 
   Ele abre no navegador.
 - Para abrir depois, ela usa o atalho **Estúdio de Vídeos** na Área de Trabalho ou no menu Iniciar.
 - As skills do Estúdio (estilos de vídeo, roteiro, edição) foram instaladas também na pasta de skills da Claude
-  (`%USERPROFILE%\.claude\skills`). Avise a pessoa para **fechar e abrir a Claude de novo** para elas aparecerem.
+  (`%USERPROFILE%\.claude\skills`). No fim, dê o resumo para a pessoa e só então avise para **fechar e abrir a Claude de novo**
+  para elas aparecerem (isso encerra esta conversa).
 - As atualizações chegam sozinhas pelo próprio painel. Não é preciso baixar este repositório de novo.
